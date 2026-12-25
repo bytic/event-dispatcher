@@ -15,7 +15,8 @@
     }
   ],
   "require": {
-    "php": "^7.2 || ^8.0",
+    "php": "^8.0",
+    "bytic/cache": "^1.0 || ^2.0",
     "bytic/package-base": "^1.0",
     "bytic/utility": "^1.0",
     "fig/event-dispatcher-util": "^1.0",
@@ -24,7 +25,6 @@
     "symfony/finder": "^5.0 || ^6.0 || ^7.0"
   },
   "require-dev": {
-    "bytic/cache": "^1.0 || ^2.0",
     "bytic/config": "^1.0 || ^2.0",
     "bytic/container": "^1.0 || ^2.0",
     "bytic/phpqaconfig": "^1.0",

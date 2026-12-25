@@ -14,6 +14,14 @@ use Mockery\Mock;
  */
 class DiscoverProviderTest extends AbstractTest
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // The discovered events are cached, so one test must not see those of another
+        app('cache.store')->clear();
+    }
+
     public function test_discover()
     {
         $dispatcher = $this->newMockDispatcher();
@@ -30,8 +38,10 @@ class DiscoverProviderTest extends AbstractTest
     public function test_discover_once()
     {
         /** @var Mock|RegisterDiscoveredEvents $provider */
-        $provider = Mockery::mock(RegisterDiscoveredEvents::class)->shouldAllowMockingProtectedMethods()->makePartial();
-        $provider->shouldReceive('doDiscovery')->once();
+        $provider = Mockery::mock(RegisterDiscoveredEvents::class, [$this->newMockDispatcher()])
+            ->shouldAllowMockingProtectedMethods()
+            ->makePartial();
+        $provider->shouldReceive('doDiscovery')->once()->andReturn([]);
         $provider->addDiscoveryPath(TEST_FIXTURE_PATH . '/Listeners');
 
         $provider->register();
