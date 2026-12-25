@@ -21,8 +21,8 @@
     "bytic/utility": "^1.0",
     "fig/event-dispatcher-util": "^1.0",
     "psr/event-dispatcher": "^1.0 || ^2.0",
-    "symfony/event-dispatcher": "^5.0 || ^6.0 || ^7.0",
-    "symfony/finder": "^5.0 || ^6.0 || ^7.0"
+    "symfony/event-dispatcher": "^5.0 || ^6.0 || ^7.0 || ^8.0",
+    "symfony/finder": "^5.0 || ^6.0 || ^7.0 || ^8.0"
   },
   "require-dev": {
     "bytic/config": "^1.0 || ^2.0",
