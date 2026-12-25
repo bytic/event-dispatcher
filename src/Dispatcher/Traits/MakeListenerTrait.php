@@ -15,12 +15,59 @@ trait MakeListenerTrait
     use QueuedListenerTrait;
 
     /**
+     * Closures created for class based listeners, by "class@method", so that
+     * the same listener can be found again when it is removed.
+     *
+     * @var array<string, Closure>
+     */
+    private array $classListeners = [];
+
+    /**
      * {@inheritdoc}
      */
     public function addListener(string $eventName, callable|array $listener, int $priority = 0): void
     {
-        $listener = $this->makeListener($listener);
-        parent::addListener($eventName, $listener, $priority);
+        parent::addListener($eventName, $this->prepareListener($listener), $priority);
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function removeListener(string $eventName, callable|array $listener): void
+    {
+        parent::removeListener($eventName, $this->prepareListener($listener));
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function getListenerPriority(string $eventName, callable|array $listener): ?int
+    {
+        return parent::getListenerPriority($eventName, $this->prepareListener($listener));
+    }
+
+    /**
+     * Objects, closures and the lazy [Closure, method] pairs added by Symfony's
+     * RegisterListenersPass are left to the Symfony dispatcher. Only listeners
+     * given by class name have to be resolved from the container or queued.
+     */
+    private function prepareListener(callable|array $listener): callable|array
+    {
+        if (is_object($listener)) {
+            return $listener;
+        }
+
+        if (is_array($listener) && is_object($listener[0] ?? null)) {
+            return $listener;
+        }
+
+        if (is_array($listener) && is_string($listener[0] ?? null)) {
+            $key = $listener[0] . '@' . ($listener[1] ?? '__invoke');
+
+            return $this->classListeners[$key] ??= $this->makeListener($listener);
+        }
+
+        return $this->makeListener($listener);
     }
 
     /**

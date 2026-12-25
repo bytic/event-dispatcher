@@ -8,11 +8,11 @@ namespace ByTIC\EventDispatcher\Dispatcher\Traits;
  */
 trait ListenForInterfacesTrait
 {
-    public function getListeners(string $eventName = null): array
+    public function getListeners(?string $eventName = null): array
     {
         $listeners = parent::getListeners($eventName);
 
-        return class_exists($eventName, false)
+        return $eventName !== null && class_exists($eventName, false)
             ? $this->addInterfaceListeners($eventName, $listeners)
             : $listeners;
     }
