@@ -39,10 +39,9 @@ class EmittingTraitTest extends AbstractTest
 
     public function testDispatchReturnsSameEvent()
     {
-        $this->dispatcher = $this->newMockDispatcher();
+        $dispatcher = $this->newMockDispatcher();
         $event = new Event();
-        $return = $this->dispatcher->dispatch($event);
+        $return = $dispatcher->dispatch($event);
         static::assertSame($event, $return);
     }
-
 }
