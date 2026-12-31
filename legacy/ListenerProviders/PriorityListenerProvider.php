@@ -72,8 +72,8 @@ class PriorityListenerProvider implements ListenerProviderInterface
         }
     }
 
-//    public function subscribeListenersFrom(ListenerSubscriber $subscriber): void
-//    {
-//        $subscriber->subscribeListeners($this);
-//    }
+    //    public function subscribeListenersFrom(ListenerSubscriber $subscriber): void
+    //    {
+    //        $subscriber->subscribeListeners($this);
+    //    }
 }

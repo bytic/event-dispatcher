@@ -41,7 +41,7 @@ class DiscoverEvents
     protected static function getListenerClasses($paths): iterable
     {
         $paths = is_array($paths) ? $paths : [$paths];
-        $files = (new Finder)->files()->in($paths);
+        $files = (new Finder())->files()->in($paths);
 
         foreach ($files as $file) {
             yield from static::classFromFile($file);

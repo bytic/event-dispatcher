@@ -5,6 +5,7 @@ namespace ByTIC\EventDispatcher\Discovery;
 use ByTIC\EventDispatcher\Dispatcher\EventDispatcher;
 use Nip\Cache\Cacheable\CanCache;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
+
 use function app;
 use function config;
 
