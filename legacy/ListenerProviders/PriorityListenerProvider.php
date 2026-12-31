@@ -33,7 +33,7 @@ class PriorityListenerProvider implements ListenerProviderInterface
     public function attach(
         $listener,
         int $priority = 0,
-        string $event = null
+        ?string $event = null
     ): void {
         $listener = self::makeListener($listener);
         $event = $event ?? $this->getParameterType($listener);

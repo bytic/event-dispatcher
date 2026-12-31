@@ -21,7 +21,7 @@ class CallQueuedListener implements ListenerInterface
     /**
      * @inheritDoc
      */
-    public function handle(EventInterface $event)
+    public function handle(object $event)
     {
         $this->queueEvent($event);
     }
@@ -42,9 +42,9 @@ class CallQueuedListener implements ListenerInterface
     /**
      * @param EventInterface $event
      */
-    protected function queueEvent(EventInterface $event)
+    protected function queueEvent(object $event)
     {
-        $job = new Job($this->listener);
+        $job = new Job([self::class, 'callListener']);
 
         if (isset($this->listenerObject->connection)) {
             $job->onConnection($this->listenerObject->connection);
@@ -55,8 +55,17 @@ class CallQueuedListener implements ListenerInterface
         if (isset($this->listenerObject->delay)) {
             $job->delay($this->listenerObject->delay);
         }
-        $job->arguments([$event]);
+        $job->arguments([$this->listener[0], $this->listener[1], $event]);
 
         (new PendingDispatch($job));
+    }
+
+    /**
+     * Runs in the queue worker. The listener is created there, from the container when there is one.
+     */
+    public static function callListener(string $class, string $method, object $event): void
+    {
+        $listener = function_exists('app') ? app($class) : new $class();
+        $listener->{$method}($event);
     }
 }
