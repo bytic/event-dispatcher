@@ -2,8 +2,10 @@
 
 namespace ByTIC\EventDispatcher\Discovery;
 
+use ByTIC\EventDispatcher\Dispatcher\EventDispatcher;
 use Nip\Cache\Cacheable\CanCache;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
+
 use function app;
 use function config;
 
@@ -46,9 +48,43 @@ class RegisterDiscoveredEvents
         $events = $this->discover();
         foreach ($events as $event => $listeners) {
             foreach ($listeners as $listener) {
+                if (isset($listener[2])) {
+                    $this->registerAttributeListener($event, $listener);
+                    continue;
+                }
                 $this->dispatcher->addListener($event, $listener);
             }
         }
+    }
+
+    /**
+     * With FrameworkBundle, Symfony may have registered a class with #[AsEventListener] already.
+     * It must not be called twice, so the listener found here gives way to Symfony's.
+     */
+    private function registerAttributeListener(string $event, array $listener): void
+    {
+        [$class, $method, $priority] = $listener;
+        $call = (new EventDispatcher())->makeListener([$class, $method]);
+
+        $this->dispatcher->addListener(
+            $event,
+            static function ($object, string $name, EventDispatcherInterface $dispatcher) use ($call, $class, $method) {
+                foreach ($dispatcher->getListeners($name) as $other) {
+                    // In debug mode the listeners are wrapped to measure them
+                    if (is_object($other) && method_exists($other, 'getWrappedListener')) {
+                        $other = $other->getWrappedListener();
+                    }
+                    if (is_array($other) && is_object($other[0] ?? null)
+                        && get_class($other[0]) === $class
+                        && strcasecmp($other[1] ?? '__invoke', $method) === 0
+                    ) {
+                        return;
+                    }
+                }
+                $call($object);
+            },
+            $priority
+        );
     }
 
     /**

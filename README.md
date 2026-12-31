@@ -20,6 +20,32 @@
 Symfony's `RegisterListenersPass`. Listeners given by class name, such as `[SendWelcomeMail::class, 'handle']`, are
 resolved from the container, or queued if they implement `ShouldQueue`.
 
+### Listeners found in a folder
+
+The classes in the `Listeners` folder of the application, or in the folders of `event-dispatcher.listener_paths`, are
+registered by themselves. A listener is a public `handle...()` method with the type of the event, or has Symfony's
+attribute:
+
+```php
+use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
+
+#[AsEventListener(priority: 10)]
+class SendWelcomeMail
+{
+    public function __invoke(UserRegistered $event): void
+    {
+    }
+}
+```
+
+The attribute also works on methods. The found listeners are cached, so clear the cache after adding one.
+
+### Queued listeners
+
+A listener that implements `ByTIC\EventDispatcher\Queue\Listeners\ShouldQueue` runs in a job of `bytic/queue`, for
+any event object that can be serialized. Its public properties `connection`, `queue` and `delay` say where and when.
+With the `messenger` driver of `bytic/queue`, Symfony Messenger runs it.
+
 ### With Symfony bundles
 
 In a container built by a Symfony kernel, add `EventDispatcherPass`, so that bundles and ByTIC packages share the same
